@@ -227,8 +227,8 @@ export default function App() {
       if (heroImageRef.current) {
         heroTl.fromTo(
           heroImageRef.current,
-          { scale: 1.15, filter: 'brightness(0.4) contrast(1.15)' },
-          { scale: 1.03, filter: 'brightness(0.76) contrast(1.08)', duration: 2.0, ease: 'power2.out' },
+          { scale: 1.15, filter: 'brightness(0.55) contrast(1.1)' },
+          { scale: 1.03, filter: 'brightness(0.88) contrast(1.05)', duration: 2.0, ease: 'power2.out' },
           0
         )
       }
@@ -694,24 +694,26 @@ export default function App() {
       <header ref={heroSectionRef} className="relative w-full overflow-hidden bg-[#070A10]">
 
         {/* Hero Background Image & Flexible Foreground Stack */}
-        <div className="relative w-full min-h-[82dvh] sm:min-h-[640px] lg:h-[90dvh] lg:max-h-[1050px] flex flex-col justify-between overflow-hidden">
+        <div className="relative w-full min-h-[85dvh] sm:min-h-[640px] lg:h-[90dvh] lg:max-h-[1050px] flex flex-col justify-between overflow-hidden">
           <div className="absolute inset-0 overflow-hidden">
             <img
               ref={heroImageRef}
               src={heroImage}
               alt="Eternia Wedding Planning & Celebration"
               fetchPriority="high"
-              width="2560"
-              height="1600"
-              className="w-full h-full object-cover object-[64%_center] sm:object-[62%_center] will-change-transform"
+              width="1600"
+              height="1067"
+              className="w-full h-full object-cover object-[88%_35%] sm:object-[62%_center] will-change-transform"
             />
 
-            {/* Dark shade at the top of the hero section only */}
-            <div className="absolute top-0 left-0 right-0 h-44 sm:h-64 bg-gradient-to-b from-black/75 via-black/35 to-transparent pointer-events-none z-10" />
+            {/* Dark shade at the top for navbar legibility */}
+            <div className="absolute top-0 left-0 right-0 h-32 sm:h-56 bg-gradient-to-b from-black/65 via-black/25 to-transparent pointer-events-none z-10" />
 
-            {/* Soft vignette/gradient across left & bottom for legible mobile and desktop typography */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent sm:hidden pointer-events-none z-10" />
-            <div className="absolute inset-y-0 left-0 w-full sm:w-2/3 md:w-1/2 bg-gradient-to-r from-black/65 via-black/30 to-transparent pointer-events-none z-10" />
+            {/* Mobile: bottom scrim so couple stays bright & visible in upper frame while bottom text stays crisp */}
+            <div className="absolute inset-x-0 bottom-0 h-[58%] bg-gradient-to-t from-black/85 via-black/45 to-transparent sm:hidden pointer-events-none z-10" />
+
+            {/* Desktop/Tablet: soft vignette across left side for middle-left typography */}
+            <div className="hidden sm:block absolute inset-y-0 left-0 sm:w-2/3 md:w-1/2 bg-gradient-to-r from-black/65 via-black/30 to-transparent pointer-events-none z-10" />
           </div>
 
           {/* Top Navigation Bar - First Edition Style */}
@@ -737,20 +739,20 @@ export default function App() {
             </div>
           </nav>
 
-          {/* Hero Section Title & Subtitle */}
+          {/* Hero Section Title & Subtitle (Bottom-left on mobile to frame couple above; middle-left on desktop) */}
           <div
             ref={heroContentRef}
-            className="relative z-20 flex-1 flex items-center w-full max-w-7xl mx-auto px-5 sm:px-10 lg:px-12 pt-4 pb-16 sm:pb-24 pointer-events-none"
+            className="relative z-20 flex-1 flex items-end sm:items-center w-full max-w-7xl mx-auto px-5 sm:px-10 lg:px-12 pt-28 sm:pt-4 pb-10 sm:pb-24 pointer-events-none"
           >
-            <div className="max-w-2xl pointer-events-auto">
-              <span className="text-[11px] sm:text-xs uppercase tracking-[0.2em] sm:tracking-[0.3em] text-[#EADFCF] font-medium block mb-3 drop-shadow-sm">
+            <div className="max-w-xl sm:max-w-2xl pointer-events-auto">
+              <span className="text-[10px] sm:text-xs uppercase tracking-[0.2em] sm:tracking-[0.3em] text-[#EADFCF] font-medium block mb-2.5 sm:mb-3 drop-shadow-sm">
                 Bespoke Wedding Planning & Cinematography
               </span>
-              <h1 className="font-serif text-[clamp(2.25rem,1.25rem+4.5vw,4.5rem)] text-white font-normal leading-[1.08] tracking-tight drop-shadow-[0_4px_24px_rgba(0,0,0,0.6)]">
+              <h1 className="font-serif text-[clamp(2.25rem,1.25rem+4.5vw,4.5rem)] text-white font-normal leading-[1.08] tracking-tight drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
                 Timeless Romance, <br />
                 <span className="italic font-light text-[#F4EEE5]">Artfully Crafted.</span>
               </h1>
-              <p className="text-sm sm:text-base text-gray-200/95 mt-4 sm:mt-5 max-w-md font-light leading-relaxed drop-shadow-sm">
+              <p className="text-sm sm:text-base text-gray-100/95 mt-3 sm:mt-5 max-w-md font-light leading-relaxed drop-shadow-sm">
                 Curating unforgettable weddings that capture every emotion, smile, and fleeting glance with poetic artistry.
               </p>
             </div>
