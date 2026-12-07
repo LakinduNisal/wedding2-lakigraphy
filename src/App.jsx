@@ -41,6 +41,10 @@ export default function App() {
   const mainRef = useRef(null)
   const lenisRef = useRef(null)
 
+  // Services carousel & touch swipe refs
+  const servicesTrackRef = useRef(null)
+  const touchStartXRef = useRef(null)
+
   // Hero Refs
   const heroSectionRef = useRef(null)
   const heroImageRef = useRef(null)
@@ -150,6 +154,31 @@ export default function App() {
     { value: 15, suffix: " yr", label: "Heritage of Excellence", subtext: "Est. in Paris" }
   ]
 
+  // Lock background scroll & enable Escape key when slide-out menu is open
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && menuOpen) {
+        setMenuOpen(false)
+      }
+    }
+
+    if (menuOpen) {
+      lenisRef.current?.stop()
+      document.body.style.overflow = 'hidden'
+      window.addEventListener('keydown', handleKeyDown)
+    } else {
+      lenisRef.current?.start()
+      document.body.style.overflow = ''
+    }
+
+    return () => {
+      document.body.style.overflow = ''
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [menuOpen])
+
   // Master GSAP Animations Setup & Lenis Smooth Scroll
   useEffect(() => {
     // Only run on client
@@ -187,6 +216,8 @@ export default function App() {
     }
 
     const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia()
+
       // -------------------------------------------------------------
       // 1. HERO ENTRANCE & PARALLAX SCROLL
       // -------------------------------------------------------------
@@ -196,8 +227,8 @@ export default function App() {
       if (heroImageRef.current) {
         heroTl.fromTo(
           heroImageRef.current,
-          { scale: 1.18, filter: 'brightness(0.4) contrast(1.15)' },
-          { scale: 1.05, filter: 'brightness(0.76) contrast(1.08)', duration: 2.2, ease: 'power2.out' },
+          { scale: 1.15, filter: 'brightness(0.4) contrast(1.15)' },
+          { scale: 1.03, filter: 'brightness(0.76) contrast(1.08)', duration: 2.0, ease: 'power2.out' },
           0
         )
       }
@@ -206,9 +237,9 @@ export default function App() {
       if (heroNavRef.current) {
         heroTl.fromTo(
           heroNavRef.current,
-          { y: -40, opacity: 0 },
-          { y: 0, opacity: 1, duration: 1.2 },
-          0.3
+          { y: -30, opacity: 0 },
+          { y: 0, opacity: 1, duration: 1.0 },
+          0.25
         )
       }
 
@@ -216,36 +247,111 @@ export default function App() {
       if (heroContentRef.current) {
         heroTl.fromTo(
           heroContentRef.current,
-          { y: 30, opacity: 0 },
-          { y: 0, opacity: 1, duration: 1.4, ease: 'power3.out' },
-          0.6
+          { y: 24, opacity: 0 },
+          { y: 0, opacity: 1, duration: 1.2, ease: 'power3.out' },
+          0.5
         )
       }
 
-      // Hero ScrollTrigger Parallax on Scroll
-      if (heroSectionRef.current && heroImageRef.current) {
-        gsap.to(heroImageRef.current, {
-          yPercent: 22,
-          scale: 1.15,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: heroSectionRef.current,
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 1
+      // Desktop-only multi-column & heavy scroll parallax so stacked mobile cards never overlap
+      mm.add('(min-width: 1024px)', () => {
+        if (heroSectionRef.current && heroImageRef.current) {
+          gsap.to(heroImageRef.current, {
+            yPercent: 22,
+            scale: 1.15,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: heroSectionRef.current,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 1
+            }
+          })
+        }
+
+        if (aboutSectionRef.current) {
+          if (aboutImageLeftRef.current) {
+            gsap.to(aboutImageLeftRef.current, {
+              yPercent: -12,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: aboutSectionRef.current,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 1.2
+              }
+            })
           }
-        })
-      }
+
+          if (aboutImageRight1Ref.current) {
+            gsap.to(aboutImageRight1Ref.current, {
+              yPercent: -20,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: aboutSectionRef.current,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 1.5
+              }
+            })
+          }
+
+          if (aboutImageRight2Ref.current) {
+            gsap.to(aboutImageRight2Ref.current, {
+              yPercent: -8,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: aboutSectionRef.current,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 1.1
+              }
+            })
+          }
+        }
+
+        if (bannerSectionRef.current && bannerImageRef.current) {
+          gsap.to(bannerImageRef.current, {
+            scale: 1.16,
+            yPercent: 12,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: bannerSectionRef.current,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 1.5
+            }
+          })
+        }
+
+        if (brandSectionRef.current && brandWordmarkRef.current) {
+          gsap.fromTo(
+            brandWordmarkRef.current,
+            { xPercent: -4, opacity: 0.75 },
+            {
+              xPercent: 4,
+              opacity: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: brandSectionRef.current,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 1.2
+              }
+            }
+          )
+        }
+      })
 
 
       // -------------------------------------------------------------
-      // 4. SECTION 2: ABOUT / ATELIER REVEAL & MULTI-LAYER PARALLAX
+      // 4. SECTION 2: ABOUT / ATELIER REVEAL
       // -------------------------------------------------------------
       if (aboutSectionRef.current) {
         const aboutElements = aboutSectionRef.current.querySelectorAll('.about-reveal')
         gsap.fromTo(
           aboutElements,
-          { y: 50, opacity: 0 },
+          { y: 40, opacity: 0 },
           {
             y: 0,
             opacity: 1,
@@ -254,51 +360,11 @@ export default function App() {
             ease: 'power3.out',
             scrollTrigger: {
               trigger: aboutSectionRef.current,
-              start: 'top 78%',
+              start: 'top 82%',
               toggleActions: 'play none none none'
             }
           }
         )
-
-        // Parallax depth on about images
-        if (aboutImageLeftRef.current) {
-          gsap.to(aboutImageLeftRef.current, {
-            yPercent: -12,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: aboutSectionRef.current,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 1.2
-            }
-          })
-        }
-
-        if (aboutImageRight1Ref.current) {
-          gsap.to(aboutImageRight1Ref.current, {
-            yPercent: -20,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: aboutSectionRef.current,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 1.5
-            }
-          })
-        }
-
-        if (aboutImageRight2Ref.current) {
-          gsap.to(aboutImageRight2Ref.current, {
-            yPercent: -8,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: aboutSectionRef.current,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 1.1
-            }
-          })
-        }
 
         // Rotating Atelier Seal Badge
         if (atelierSealRef.current) {
@@ -386,37 +452,23 @@ export default function App() {
       }
 
       // -------------------------------------------------------------
-      // 7. SECTION 4: FULL-WIDTH BANNER PARALLAX & ROTATING BADGE
+      // 7. SECTION 4: FULL-WIDTH BANNER TEXT REVEAL
       // -------------------------------------------------------------
       if (bannerSectionRef.current) {
-        if (bannerImageRef.current) {
-          gsap.to(bannerImageRef.current, {
-            scale: 1.16,
-            yPercent: 12,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: bannerSectionRef.current,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 1.5
-            }
-          })
-        }
-
         // Banner text reveal
         const bannerText = bannerSectionRef.current.querySelector('.banner-content')
         if (bannerText) {
           gsap.fromTo(
             bannerText,
-            { y: 40, opacity: 0 },
+            { y: 32, opacity: 0 },
             {
               y: 0,
               opacity: 1,
-              duration: 1.1,
+              duration: 1.0,
               ease: 'power3.out',
               scrollTrigger: {
                 trigger: bannerSectionRef.current,
-                start: 'top 70%'
+                start: 'top 75%'
               }
             }
           )
@@ -497,21 +549,20 @@ export default function App() {
       }
 
       // -------------------------------------------------------------
-      // 10. SECTION 7: GRAND CÉLESTE WORDMARK PARALLAX
+      // 10. SECTION 7: GRAND CÉLESTE WORDMARK (Mobile subtle reveal; desktop scrub above)
       // -------------------------------------------------------------
       if (brandSectionRef.current && brandWordmarkRef.current) {
         gsap.fromTo(
           brandWordmarkRef.current,
-          { xPercent: -5, opacity: 0.7 },
+          { opacity: 0.75, y: 20 },
           {
-            xPercent: 5,
             opacity: 1,
-            ease: 'none',
+            y: 0,
+            duration: 0.9,
+            ease: 'power3.out',
             scrollTrigger: {
               trigger: brandSectionRef.current,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 1.2
+              start: 'top 88%'
             }
           }
         )
@@ -567,6 +618,56 @@ export default function App() {
     handleTestimonialChange(activeTestimonial === testimonials.length - 1 ? 0 : activeTestimonial + 1)
   }
 
+  const handleTestimonialTouchStart = (e) => {
+    touchStartXRef.current = e.touches[0]?.clientX ?? null
+  }
+
+  const handleTestimonialTouchEnd = (e) => {
+    if (touchStartXRef.current === null) return
+    const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current
+    const delta = endX - touchStartXRef.current
+    touchStartXRef.current = null
+    if (Math.abs(delta) > 45) {
+      if (delta < 0) nextTestimonial()
+      else prevTestimonial()
+    }
+  }
+
+  const scrollServicesBy = (direction) => {
+    const track = servicesTrackRef.current
+    if (!track) return
+    const isScrollable = track.scrollWidth > track.clientWidth + 8
+    if (isScrollable) {
+      const nextIdx = Math.max(0, Math.min(services.length - 1, servicesSlide + direction))
+      const targetCard = track.children[nextIdx]
+      if (targetCard) {
+        targetCard.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })
+      }
+      setServicesSlide(nextIdx)
+    } else {
+      setServicesSlide((prev) => (prev + direction + services.length) % services.length)
+    }
+  }
+
+  const handleServicesScroll = () => {
+    const track = servicesTrackRef.current
+    if (!track || track.scrollWidth <= track.clientWidth + 8) return
+    const center = track.scrollLeft + track.clientWidth / 2
+    let closestIdx = 0
+    let minDistance = Infinity
+    Array.from(track.children).forEach((child, idx) => {
+      const childCenter = child.offsetLeft + child.offsetWidth / 2
+      const distance = Math.abs(childCenter - center)
+      if (distance < minDistance) {
+        minDistance = distance
+        closestIdx = idx
+      }
+    })
+    if (closestIdx !== servicesSlide) {
+      setServicesSlide(closestIdx)
+    }
+  }
+
   const handleSubscribe = (e) => {
     e.preventDefault()
     if (!email) return
@@ -587,72 +688,81 @@ export default function App() {
   const nextT = testimonials[(activeTestimonial + 1) % testimonials.length]
 
   return (
-    <div ref={mainRef} className="w-full min-h-screen bg-[#FAF7F2] font-sans antialiased text-[#1C1C1C] selection:bg-[#2A3B5C] selection:text-white relative overflow-x-hidden">
+    <div ref={mainRef} className="w-full min-h-screen bg-[#FAF7F2] font-sans antialiased text-[#1C1C1C] selection:bg-[#2A3B5C] selection:text-white relative">
 
       {/* ================= SECTION 1: FULL SCREEN LUXURY HERO ================= */}
       <header ref={heroSectionRef} className="relative w-full overflow-hidden bg-[#070A10]">
 
-        {/* Hero Background Image with GSAP Scale & Parallax Scrub */}
-        <div className="relative w-full h-[90vh] min-h-[660px] max-h-[1100px] overflow-hidden">
-          <img
-            ref={heroImageRef}
-            src={heroImage}
-            alt="Eternia Wedding Planning & Celebration"
-            fetchPriority="high"
-            width="2560"
-            height="1600"
-            className="w-full h-full object-cover object-[62%_center] will-change-transform"
-          />
+        {/* Hero Background Image & Flexible Foreground Stack */}
+        <div className="relative w-full min-h-[82dvh] sm:min-h-[640px] lg:h-[90dvh] lg:max-h-[1050px] flex flex-col justify-between overflow-hidden">
+          <div className="absolute inset-0 overflow-hidden">
+            <img
+              ref={heroImageRef}
+              src={heroImage}
+              alt="Eternia Wedding Planning & Celebration"
+              fetchPriority="high"
+              width="2560"
+              height="1600"
+              className="w-full h-full object-cover object-[64%_center] sm:object-[62%_center] will-change-transform"
+            />
 
-          {/* Dark shade at the top of the hero section only */}
-          <div className="absolute top-0 left-0 right-0 h-48 sm:h-64 bg-gradient-to-b from-black/70 via-black/30 to-transparent pointer-events-none z-10" />
+            {/* Dark shade at the top of the hero section only */}
+            <div className="absolute top-0 left-0 right-0 h-44 sm:h-64 bg-gradient-to-b from-black/75 via-black/35 to-transparent pointer-events-none z-10" />
 
-          {/* Soft vignette/gradient across left side to ensure high contrast for typography */}
-          <div className="absolute inset-y-0 left-0 w-full sm:w-2/3 md:w-1/2 bg-gradient-to-r from-black/60 via-black/25 to-transparent pointer-events-none z-10" />
+            {/* Soft vignette/gradient across left & bottom for legible mobile and desktop typography */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent sm:hidden pointer-events-none z-10" />
+            <div className="absolute inset-y-0 left-0 w-full sm:w-2/3 md:w-1/2 bg-gradient-to-r from-black/65 via-black/30 to-transparent pointer-events-none z-10" />
+          </div>
 
           {/* Top Navigation Bar - First Edition Style */}
-          <nav ref={heroNavRef} className="absolute top-0 left-0 right-0 z-30">
-            <div className="max-w-7xl mx-auto px-6 sm:px-12 py-6 sm:py-8 flex items-center justify-between text-white">
-              <a href="#" className="text-white text-base sm:text-lg font-medium tracking-tight hover:opacity-90 transition-opacity">
+          <nav ref={heroNavRef} className="relative z-30 w-full pt-[env(safe-area-inset-top,0px)]">
+            <div className="max-w-7xl mx-auto px-5 sm:px-10 lg:px-12 py-4 sm:py-7 flex items-center justify-between text-white">
+              <a
+                href="#"
+                className="text-white text-base sm:text-lg font-medium tracking-tight hover:opacity-90 transition-opacity min-h-[44px] inline-flex items-center"
+              >
                 Eternia
               </a>
 
               <button
+                type="button"
                 onClick={() => setMenuOpen(!menuOpen)}
-                className="text-white text-base sm:text-lg font-medium tracking-tight hover:opacity-80 transition-opacity cursor-pointer focus:outline-none"
+                className="text-white text-base sm:text-lg font-medium tracking-tight hover:opacity-80 transition-opacity cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white min-h-[44px] min-w-[44px] inline-flex items-center justify-end gap-2 px-2 -mr-2"
                 aria-label="Toggle menu"
                 aria-expanded={menuOpen}
               >
-                Menu
+                <MenuIcon size={18} className="sm:hidden" aria-hidden="true" />
+                <span>Menu</span>
               </button>
             </div>
           </nav>
 
-          {/* Hero Section Title & Subtitle at Middle-Left */}
+          {/* Hero Section Title & Subtitle */}
           <div
             ref={heroContentRef}
-            className="absolute inset-y-0 left-0 z-20 flex items-center px-6 sm:px-12 lg:px-20 max-w-2xl pointer-events-none"
+            className="relative z-20 flex-1 flex items-center w-full max-w-7xl mx-auto px-5 sm:px-10 lg:px-12 pt-4 pb-16 sm:pb-24 pointer-events-none"
           >
-            <div className="pointer-events-auto">
-              <span className="text-[11px] sm:text-xs uppercase tracking-[0.3em] text-[#EADFCF] font-medium block mb-3 drop-shadow-sm">
+            <div className="max-w-2xl pointer-events-auto">
+              <span className="text-[11px] sm:text-xs uppercase tracking-[0.2em] sm:tracking-[0.3em] text-[#EADFCF] font-medium block mb-3 drop-shadow-sm">
                 Bespoke Wedding Planning & Cinematography
               </span>
-              <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-white font-normal leading-[1.08] tracking-tight drop-shadow-[0_4px_24px_rgba(0,0,0,0.6)]">
+              <h1 className="font-serif text-[clamp(2.25rem,1.25rem+4.5vw,4.5rem)] text-white font-normal leading-[1.08] tracking-tight drop-shadow-[0_4px_24px_rgba(0,0,0,0.6)]">
                 Timeless Romance, <br />
                 <span className="italic font-light text-[#F4EEE5]">Artfully Crafted.</span>
               </h1>
-              <p className="text-sm sm:text-base text-gray-200/90 mt-4 sm:mt-5 max-w-md font-light leading-relaxed drop-shadow-sm">
+              <p className="text-sm sm:text-base text-gray-200/95 mt-4 sm:mt-5 max-w-md font-light leading-relaxed drop-shadow-sm">
                 Curating unforgettable weddings that capture every emotion, smile, and fleeting glance with poetic artistry.
               </p>
             </div>
           </div>
 
           {/* Full-bleed Convex Arch Cutout matching First Edition Dome */}
-          <div className="absolute -bottom-1 left-0 right-0 w-full overflow-hidden leading-none z-10 pointer-events-none">
+          <div className="relative w-full overflow-hidden leading-none z-10 pointer-events-none -mb-px">
             <svg
               viewBox="0 0 1440 100"
               preserveAspectRatio="none"
-              className="relative block w-full h-[40px] sm:h-[65px] md:h-[90px] text-[#FAF7F2] fill-current"
+              className="relative block w-full h-[34px] sm:h-[65px] md:h-[90px] text-[#FAF7F2] fill-current"
+              aria-hidden="true"
             >
               <path d="M0,100 L0,70 Q720,0 1440,70 L1440,100 Z" />
             </svg>
@@ -663,68 +773,80 @@ export default function App() {
 
       {/* Slide-out Menu Modal */}
       {menuOpen && (
-        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-md flex justify-end">
-          <div className="w-96 max-w-full bg-[#090D18] text-white p-8 sm:p-12 flex flex-col justify-between shadow-2xl border-l border-white/10 animate-in slide-in-from-right duration-300">
+        <div
+          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-md flex justify-end"
+          onClick={() => setMenuOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Site navigation"
+        >
+          <div
+            className="w-full max-w-sm bg-[#090D18] text-white h-[100dvh] overflow-y-auto p-6 sm:p-10 pt-[max(1.5rem,env(safe-area-inset-top,0px))] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] flex flex-col justify-between gap-10 shadow-2xl border-l border-white/10"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div>
-              <div className="flex items-center justify-between pb-6 border-b border-gray-800">
+              <div className="flex items-center justify-between pb-5 border-b border-gray-800">
                 <div>
                   <span className="font-serif text-2xl tracking-[0.2em] uppercase">Eternia</span>
                   <p className="text-[10px] text-gray-400 uppercase tracking-widest mt-1">Bespoke Weddings</p>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setMenuOpen(false)}
-                  className="p-2 rounded-full hover:bg-white/10 text-gray-300 hover:text-white transition-colors cursor-pointer"
+                  className="w-11 h-11 rounded-full hover:bg-white/10 text-gray-300 hover:text-white transition-colors cursor-pointer flex items-center justify-center"
                   aria-label="Close menu"
                 >
                   <X size={22} />
                 </button>
               </div>
 
-              <div className="flex flex-col gap-6 mt-12 font-serif text-2xl sm:text-3xl">
-                <a href="#about" onClick={() => setMenuOpen(false)} className="hover:text-[#D7CBC0] hover:translate-x-2 transition-all flex items-center justify-between group">
+              <nav aria-label="Primary" className="flex flex-col gap-3 sm:gap-5 mt-8 sm:mt-10 font-serif text-2xl sm:text-3xl">
+                <a href="#about" onClick={() => setMenuOpen(false)} className="hover:text-[#D7CBC0] hover:translate-x-2 transition-all flex items-center justify-between group min-h-[48px] py-1">
                   <span>Our Atelier</span>
-                  <ArrowRight size={18} className="opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <ArrowRight size={18} className="opacity-60 sm:opacity-0 group-hover:opacity-100 transition-opacity" />
                 </a>
-                <a href="#services" onClick={() => setMenuOpen(false)} className="hover:text-[#D7CBC0] hover:translate-x-2 transition-all flex items-center justify-between group">
+                <a href="#services" onClick={() => setMenuOpen(false)} className="hover:text-[#D7CBC0] hover:translate-x-2 transition-all flex items-center justify-between group min-h-[48px] py-1">
                   <span>Experiences</span>
-                  <ArrowRight size={18} className="opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <ArrowRight size={18} className="opacity-60 sm:opacity-0 group-hover:opacity-100 transition-opacity" />
                 </a>
-                <a href="#unforgettable" onClick={() => setMenuOpen(false)} className="hover:text-[#D7CBC0] hover:translate-x-2 transition-all flex items-center justify-between group">
+                <a href="#unforgettable" onClick={() => setMenuOpen(false)} className="hover:text-[#D7CBC0] hover:translate-x-2 transition-all flex items-center justify-between group min-h-[48px] py-1">
                   <span>Why Eternia</span>
-                  <ArrowRight size={18} className="opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <ArrowRight size={18} className="opacity-60 sm:opacity-0 group-hover:opacity-100 transition-opacity" />
                 </a>
-                <a href="#testimonials" onClick={() => setMenuOpen(false)} className="hover:text-[#D7CBC0] hover:translate-x-2 transition-all flex items-center justify-between group">
+                <a href="#testimonials" onClick={() => setMenuOpen(false)} className="hover:text-[#D7CBC0] hover:translate-x-2 transition-all flex items-center justify-between group min-h-[48px] py-1">
                   <span>Patrons</span>
-                  <ArrowRight size={18} className="opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <ArrowRight size={18} className="opacity-60 sm:opacity-0 group-hover:opacity-100 transition-opacity" />
                 </a>
-                <a href="#footer" onClick={() => setMenuOpen(false)} className="hover:text-[#D7CBC0] hover:translate-x-2 transition-all flex items-center justify-between group">
+                <a href="#footer" onClick={() => setMenuOpen(false)} className="hover:text-[#D7CBC0] hover:translate-x-2 transition-all flex items-center justify-between group min-h-[48px] py-1">
                   <span>Concierge</span>
-                  <ArrowRight size={18} className="opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <ArrowRight size={18} className="opacity-60 sm:opacity-0 group-hover:opacity-100 transition-opacity" />
                 </a>
-              </div>
+              </nav>
             </div>
 
-            <div className="text-xs text-gray-400 border-t border-gray-800 pt-8">
+            <div className="text-xs text-gray-400 border-t border-gray-800 pt-6">
               <div className="flex items-center gap-2 text-white mb-2">
                 <Globe size={14} className="text-[#C5A880]" />
                 <span className="tracking-wide">Global Representation</span>
               </div>
               <p className="text-gray-400 leading-relaxed">Paris • New York • Geneva • London</p>
-              <p className="mt-3 text-gray-500 font-mono text-[11px]">concierge@eternia-weddings.com</p>
+              <a href="mailto:concierge@eternia-weddings.com" className="mt-3 text-gray-400 hover:text-white font-mono text-[11px] inline-block break-all">
+                concierge@eternia-weddings.com
+              </a>
             </div>
           </div>
         </div>
       )}
 
       {/* ================= SECTION 2: DREAMS COME TRUE / ABOUT ================= */}
-      <section id="about" ref={aboutSectionRef} className="w-full px-6 sm:px-12 py-20 sm:py-28 bg-[#FAF7F2] relative">
-        <div className="max-w-6xl mx-auto grid grid-cols-12 gap-8 lg:gap-14 items-center">
+      <section id="about" ref={aboutSectionRef} className="w-full px-5 sm:px-10 lg:px-12 py-16 sm:py-24 lg:py-28 bg-[#FAF7F2] relative overflow-hidden">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
 
           {/* Left Image: Bride and groom walking in nature */}
-          <div className="col-span-12 sm:col-span-4 flex justify-center sm:justify-start relative">
+          <div className="lg:col-span-4 flex justify-center lg:justify-start relative">
             <div
               ref={aboutImageLeftRef}
-              className="w-full max-w-[300px] sm:max-w-none aspect-[3/4] rounded-3xl overflow-hidden shadow-xl bg-stone-200 will-change-transform relative group"
+              className="w-full max-w-[320px] sm:max-w-[360px] lg:max-w-none aspect-[3/4] rounded-3xl overflow-hidden shadow-xl bg-stone-200 will-change-transform relative group"
             >
               <img
                 src="https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=900&q=80"
@@ -744,7 +866,8 @@ export default function App() {
             {/* Rotating Circular Seal Badge */}
             <div
               ref={atelierSealRef}
-              className="absolute -bottom-6 -right-6 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[#0C1222] text-[#EADFCF] p-2 flex items-center justify-center shadow-2xl z-20 select-none border border-[#C5A880]/30 hidden sm:flex"
+              className="absolute -bottom-5 right-2 sm:-bottom-6 sm:right-6 lg:-right-6 w-20 h-20 sm:w-24 sm:h-24 lg:w-28 lg:h-28 rounded-full bg-[#0C1222] text-[#EADFCF] p-2 flex items-center justify-center shadow-2xl z-20 select-none border border-[#C5A880]/30"
+              aria-hidden="true"
             >
               <svg className="w-full h-full" viewBox="0 0 100 100">
                 <defs>
@@ -766,7 +889,7 @@ export default function App() {
           </div>
 
           {/* Center Content: Eyebrow, Heading, Subtext, Button */}
-          <div className="col-span-12 sm:col-span-5 text-center sm:text-left flex flex-col items-center sm:items-start justify-center px-2">
+          <div className="lg:col-span-5 text-center lg:text-left flex flex-col items-center lg:items-start justify-center px-1 sm:px-4 lg:px-2 mt-2 lg:mt-0">
             <div className="about-reveal inline-flex items-center gap-2 text-xs uppercase tracking-[0.28em] text-[#8C7A6B] font-semibold mb-3">
               <span className="w-6 h-[1px] bg-[#8C7A6B]" />
               <span>Our Core</span>
@@ -776,17 +899,18 @@ export default function App() {
               Dedicated To Making Your Dreams Come True.
             </h2>
 
-            <p className="about-reveal text-xs sm:text-sm text-gray-600 mt-5 leading-relaxed max-w-md">
+            <p className="about-reveal text-sm text-gray-600 mt-5 leading-relaxed max-w-md">
               At our core, we specialize in bringing your vision to life, curating unforgettable weddings that reflect your unique love story. Combining couture scenography and seamless coordination, we celebrate your new chapter.
             </p>
 
             <div className="about-reveal flex items-center gap-4 mt-8">
               <button
+                type="button"
                 onClick={() => {
                   const el = document.getElementById('services');
                   el?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="group bg-[#0A1020] text-white text-xs sm:text-sm font-medium px-7 py-3.5 rounded-full hover:bg-[#1C2640] transition-all shadow-md tracking-wider flex items-center gap-3 cursor-pointer"
+                className="group bg-[#0A1020] text-white text-xs sm:text-sm font-medium px-7 py-3.5 min-h-[44px] rounded-full hover:bg-[#1C2640] transition-all shadow-md tracking-wider flex items-center gap-3 cursor-pointer"
               >
                 <span>More About Us</span>
                 <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
@@ -794,12 +918,12 @@ export default function App() {
             </div>
           </div>
 
-          {/* Right Images: 2 Staggered wedding details photos with Parallax */}
-          <div className="col-span-12 sm:col-span-3 flex flex-col gap-6 sm:gap-7 items-center sm:items-end">
+          {/* Right Images: 2 Staggered wedding details photos */}
+          <div className="lg:col-span-3 grid grid-cols-2 lg:flex lg:flex-col gap-4 sm:gap-6 lg:gap-7 items-center lg:items-end max-w-lg lg:max-w-none mx-auto w-full">
             {/* Top: Groom putting ring on bride's finger */}
             <div
               ref={aboutImageRight1Ref}
-              className="w-40 sm:w-48 aspect-video rounded-2xl overflow-hidden shadow-lg self-center sm:self-start ml-auto sm:ml-4 will-change-transform group"
+              className="w-full lg:w-48 aspect-[4/3] lg:aspect-video rounded-2xl overflow-hidden shadow-lg lg:self-start lg:ml-4 will-change-transform group"
             >
               <img
                 src="https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=600&q=80"
@@ -807,13 +931,13 @@ export default function App() {
                 loading="lazy"
                 width="600"
                 height="338"
-                className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
             </div>
             {/* Bottom: Bride and groom smiling lovingly */}
             <div
               ref={aboutImageRight2Ref}
-              className="w-48 sm:w-60 aspect-[4/5] rounded-3xl overflow-hidden shadow-xl will-change-transform group"
+              className="w-full lg:w-full max-w-[240px] justify-self-end aspect-[4/5] rounded-3xl overflow-hidden shadow-xl will-change-transform group"
             >
               <img
                 src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=700&q=80"
@@ -821,7 +945,7 @@ export default function App() {
                 loading="lazy"
                 width="700"
                 height="875"
-                className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
             </div>
           </div>
@@ -832,14 +956,14 @@ export default function App() {
       {/* ================= ANIMATED STATS / METRICS COUNTERS ================= */}
       <section
         ref={statsSectionRef}
-        className="w-full bg-[#FAF7F2] px-6 sm:px-12 py-8 border-y border-[#EADBCE]/70"
+        className="w-full bg-[#FAF7F2] px-5 sm:px-10 lg:px-12 py-8 border-y border-[#EADBCE]/70"
       >
-        <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 py-4">
+        <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-8 sm:gap-8 py-2 sm:py-4">
           {stats.map((stat, idx) => (
-            <div key={idx} className="stat-item flex flex-col items-center sm:items-start text-center sm:text-left">
-              <div className="flex items-baseline font-display text-4xl sm:text-5xl lg:text-6xl text-[#0C1222] font-normal">
+            <div key={idx} className="stat-item flex flex-col items-center md:items-start text-center md:text-left">
+              <div className="flex items-baseline font-display text-[clamp(2rem,1.4rem+2.5vw,3.75rem)] text-[#0C1222] font-normal">
                 <span ref={(el) => (counterRefs.current[idx] = el)}>0</span>
-                <span className="text-[#C5A880] text-3xl sm:text-4xl font-display ml-1">{stat.suffix}</span>
+                <span className="text-[#C5A880] text-2xl sm:text-3xl lg:text-4xl font-display ml-1">{stat.suffix}</span>
               </div>
               <h3 className="text-xs sm:text-sm font-semibold tracking-wide text-gray-900 mt-2">
                 {stat.label}
@@ -853,10 +977,10 @@ export default function App() {
       </section>
 
       {/* ================= SECTION 3: 3 SERVICES / EXPERIENCES CARDS ================= */}
-      <section id="services" ref={servicesSectionRef} className="w-full px-6 sm:px-12 py-20 sm:py-28 bg-[#FAF7F2]">
+      <section id="services" ref={servicesSectionRef} className="w-full px-5 sm:px-10 lg:px-12 py-16 sm:py-24 lg:py-28 bg-[#FAF7F2]">
         <div className="max-w-6xl mx-auto">
           {/* Section Header with Next/Prev Arrows */}
-          <div className="services-header flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-6">
+          <div className="services-header flex flex-col sm:flex-row sm:items-end justify-between mb-8 sm:mb-12 gap-5">
             <div>
               <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.28em] text-[#8C7A6B] font-semibold mb-2">
                 <Crown size={14} className="text-[#C5A880]" />
@@ -867,34 +991,45 @@ export default function App() {
               </h2>
             </div>
 
-            <div className="flex items-center gap-3 flex-shrink-0">
-              <button
-                onClick={() => setServicesSlide((prev) => (prev > 0 ? prev - 1 : 0))}
-                className="w-10 h-10 rounded-full border border-gray-400 bg-transparent flex items-center justify-center text-gray-700 hover:text-black hover:border-black transition-all cursor-pointer shadow-xs active:scale-95"
-                aria-label="Previous service"
-              >
-                <ChevronLeft size={18} />
-              </button>
-              <button
-                onClick={() => setServicesSlide((prev) => (prev < 1 ? prev + 1 : 0))}
-                className="w-10 h-10 rounded-full bg-[#0A1020] flex items-center justify-center text-white hover:bg-black transition-all cursor-pointer shadow-md active:scale-95"
-                aria-label="Next service"
-              >
-                <ChevronRight size={18} />
-              </button>
+            <div className="flex items-center justify-between sm:justify-end gap-3 flex-shrink-0">
+              <span className="text-xs font-medium tracking-widest text-[#8C7A6B] md:hidden">
+                0{servicesSlide + 1} / 0{services.length}
+              </span>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => scrollServicesBy(-1)}
+                  className="w-11 h-11 rounded-full border border-gray-400 bg-transparent flex items-center justify-center text-gray-700 hover:text-black hover:border-black transition-all cursor-pointer shadow-sm active:scale-95"
+                  aria-label="Previous service"
+                >
+                  <ChevronLeft size={18} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollServicesBy(1)}
+                  className="w-11 h-11 rounded-full bg-[#0A1020] flex items-center justify-center text-white hover:bg-black transition-all cursor-pointer shadow-md active:scale-95"
+                  aria-label="Next service"
+                >
+                  <ChevronRight size={18} />
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* 3 Arched Cards Grid with GSAP Entrance and Hover Depth */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-10">
+          {/* 3 Arched Cards: Horizontal Snap Carousel on Mobile, 3-Column Grid on Tablet/Desktop */}
+          <div
+            ref={servicesTrackRef}
+            onScroll={handleServicesScroll}
+            className="flex md:grid md:grid-cols-3 gap-5 md:gap-8 lg:gap-10 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar -mx-5 px-5 pb-4 md:mx-0 md:px-0 md:pb-0"
+          >
             {services.map((service, index) => (
               <div
                 key={index}
                 ref={(el) => (serviceCardsRef.current[index] = el)}
-                className="group flex flex-col bg-white rounded-3xl p-5 sm:p-6 shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-2xl transition-all duration-500 border border-gray-100/80"
+                className="w-[82vw] max-w-[330px] flex-shrink-0 md:w-auto md:max-w-none snap-center group flex flex-col bg-white rounded-3xl p-5 sm:p-6 shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-2xl transition-all duration-500 border border-gray-100/80"
               >
                 {/* Image Card with Arched Pill Top */}
-                <div className="relative w-full aspect-[3/4] rounded-t-[4rem] rounded-b-2xl overflow-hidden bg-gray-100 shadow-sm">
+                <div className="relative w-full aspect-[4/4.5] sm:aspect-[3/4] rounded-t-[3.5rem] sm:rounded-t-[4rem] rounded-b-2xl overflow-hidden bg-gray-100 shadow-sm">
                   <img
                     src={service.image}
                     alt={service.title}
@@ -904,18 +1039,18 @@ export default function App() {
                     loading="lazy"
                     width="800"
                     height="1067"
-                    className="w-full h-full object-cover filter brightness-[0.98] group-hover:scale-108 transition-transform duration-700 will-change-transform"
+                    className="w-full h-full object-cover filter brightness-[0.98] group-hover:scale-105 transition-transform duration-700 will-change-transform"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
                   {/* Corner Interactive Arrow */}
-                  <div className="absolute bottom-4 right-4 w-10 h-10 rounded-full bg-white text-black flex items-center justify-center shadow-lg opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+                  <div className="absolute bottom-4 right-4 w-10 h-10 rounded-full bg-white text-black flex items-center justify-center shadow-lg opacity-100 md:opacity-0 md:translate-y-2 md:group-hover:opacity-100 md:group-hover:translate-y-0 transition-all duration-300">
                     <ArrowUpRight size={18} />
                   </div>
                 </div>
 
                 {/* Title and Description */}
-                <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#141414] mt-6 leading-snug group-hover:text-[#2A3B5C] transition-colors">
+                <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#141414] mt-5 sm:mt-6 leading-snug group-hover:text-[#2A3B5C] transition-colors">
                   {service.title}
                 </h3>
                 <p className="text-xs sm:text-sm text-gray-600 mt-2.5 leading-relaxed flex-grow">
@@ -923,10 +1058,10 @@ export default function App() {
                 </p>
 
                 {/* Specification tags */}
-                <div className="mt-6 pt-4 border-t border-gray-100 flex flex-col gap-1.5">
+                <div className="mt-5 sm:mt-6 pt-4 border-t border-gray-100 flex flex-col gap-1.5">
                   {service.specs.map((spec, sIdx) => (
                     <div key={sIdx} className="flex items-center gap-2 text-[11px] text-gray-500">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#C5A880]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#C5A880] flex-shrink-0" />
                       <span>{spec}</span>
                     </div>
                   ))}
@@ -937,10 +1072,10 @@ export default function App() {
         </div>
       </section>
 
-      {/* ================= SECTION 4: FULL-WIDTH CELEBRATION BANNER WITH ROTATING BADGE ================= */}
-      <section ref={bannerSectionRef} className="w-full px-6 sm:px-12 py-10 sm:py-16 bg-[#FAF7F2]">
+      {/* ================= SECTION 4: FULL-WIDTH CELEBRATION BANNER ================= */}
+      <section ref={bannerSectionRef} className="w-full px-5 sm:px-10 lg:px-12 py-8 sm:py-14 bg-[#FAF7F2]">
         <div className="max-w-7xl mx-auto">
-          <div className="relative w-full h-[360px] sm:h-[480px] md:h-[580px] rounded-3xl overflow-hidden shadow-2xl group">
+          <div className="relative w-full min-h-[340px] sm:min-h-[460px] md:min-h-[560px] rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl group flex flex-col justify-between p-6 sm:p-10 md:p-12">
             <img
               ref={bannerImageRef}
               src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=2560&q=85"
@@ -948,15 +1083,15 @@ export default function App() {
               loading="lazy"
               width="2560"
               height="1600"
-              className="w-full h-full object-cover object-center filter brightness-[0.88] will-change-transform"
+              className="absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.88] will-change-transform"
             />
 
             {/* Cinematic overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/35 to-black/60 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/60 pointer-events-none" />
 
             {/* Banner Content Reveal */}
-            <div className="banner-content absolute top-8 left-8 sm:top-12 sm:left-12 max-w-lg text-white pointer-events-none">
-              <span className="text-[10px] sm:text-xs uppercase tracking-[0.3em] text-[#EADFCF] font-semibold">
+            <div className="banner-content relative z-10 max-w-lg text-white pointer-events-none">
+              <span className="text-[10px] sm:text-xs uppercase tracking-[0.25em] sm:tracking-[0.3em] text-[#EADFCF] font-semibold">
                 Eternia Celebrations
               </span>
               <h3 className="font-serif text-2xl sm:text-3xl md:text-4xl mt-2 font-normal leading-tight drop-shadow-md">
@@ -965,8 +1100,8 @@ export default function App() {
             </div>
 
             {/* Bottom subtitle on banner */}
-            <div className="absolute bottom-6 sm:bottom-10 right-6 sm:right-12 text-right text-white/90 pointer-events-none">
-              <p className="text-xs uppercase tracking-[0.22em] text-[#D7CBC0]">Worldwide Concierge</p>
+            <div className="relative z-10 self-end text-right text-white/90 pointer-events-none mt-12">
+              <p className="text-[11px] sm:text-xs uppercase tracking-[0.2em] text-[#D7CBC0]">Worldwide Concierge</p>
               <p className="font-serif text-sm sm:text-base italic">Paris • Venice • Lake Como • Aspen</p>
             </div>
           </div>
@@ -975,9 +1110,9 @@ export default function App() {
 
 
       {/* ================= SECTION 5: UNFORGETTABLE MEMORIES (01, 02, 03) ================= */}
-      <section id="unforgettable" ref={unforgettableSectionRef} className="w-full px-6 sm:px-12 py-18 sm:py-26 bg-[#FAF7F2]">
+      <section id="unforgettable" ref={unforgettableSectionRef} className="w-full px-5 sm:px-10 lg:px-12 py-16 sm:py-24 bg-[#FAF7F2]">
         <div className="max-w-6xl mx-auto">
-          <div className="unforgettable-header text-center mb-14 sm:mb-18">
+          <div className="unforgettable-header text-center mb-10 sm:mb-16">
             <span className="text-xs uppercase tracking-[0.28em] text-[#8C7A6B] font-semibold">
               The Eternia Promise
             </span>
@@ -991,7 +1126,7 @@ export default function App() {
             {/* Card 01 */}
             <div
               ref={(el) => (unforgettableCardsRef.current[0] = el)}
-              className="bg-white rounded-3xl p-8 sm:p-10 shadow-[0_4px_24px_rgba(0,0,0,0.03)] hover:shadow-2xl transition-all duration-500 flex flex-col justify-between min-h-[300px] relative overflow-hidden group border border-gray-100"
+              className="bg-white rounded-3xl p-6 sm:p-8 lg:p-10 shadow-[0_4px_24px_rgba(0,0,0,0.03)] hover:shadow-2xl transition-all duration-500 flex flex-col justify-between min-h-[220px] sm:min-h-[280px] lg:min-h-[300px] relative overflow-hidden group border border-gray-100"
             >
               <div>
                 <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#141414]">
@@ -1001,9 +1136,9 @@ export default function App() {
                   Capturing monumental milestones that narrate your personal legacy with theatrical beauty and heart.
                 </p>
               </div>
-              <div className="flex justify-between items-end mt-10">
+              <div className="flex justify-between items-end mt-8 sm:mt-10">
                 <span className="text-xs uppercase tracking-widest text-[#8C7A6B] font-medium">Stagecraft</span>
-                <span className="font-serif text-6xl sm:text-7xl font-light tracking-tighter text-transparent bg-clip-text bg-gradient-to-br from-[#233554]/40 to-[#1e293b] select-none group-hover:scale-110 transition-transform duration-500">
+                <span className="font-serif text-5xl sm:text-6xl lg:text-7xl font-light tracking-tighter text-transparent bg-clip-text bg-gradient-to-br from-[#233554]/40 to-[#1e293b] select-none group-hover:scale-110 transition-transform duration-500">
                   01
                 </span>
               </div>
@@ -1012,7 +1147,7 @@ export default function App() {
             {/* Card 02 */}
             <div
               ref={(el) => (unforgettableCardsRef.current[1] = el)}
-              className="bg-white rounded-3xl p-8 sm:p-10 shadow-[0_4px_24px_rgba(0,0,0,0.03)] hover:shadow-2xl transition-all duration-500 flex flex-col justify-between min-h-[300px] relative overflow-hidden group border border-gray-100"
+              className="bg-white rounded-3xl p-6 sm:p-8 lg:p-10 shadow-[0_4px_24px_rgba(0,0,0,0.03)] hover:shadow-2xl transition-all duration-500 flex flex-col justify-between min-h-[220px] sm:min-h-[280px] lg:min-h-[300px] relative overflow-hidden group border border-gray-100"
             >
               <div>
                 <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#141414]">
@@ -1022,9 +1157,9 @@ export default function App() {
                   Modern, serene, and stress-free wedding experiences architected by our Paris and New York ateliers.
                 </p>
               </div>
-              <div className="flex justify-between items-end mt-10">
+              <div className="flex justify-between items-end mt-8 sm:mt-10">
                 <span className="text-xs uppercase tracking-widest text-[#8C7A6B] font-medium">Scenography</span>
-                <span className="font-serif text-6xl sm:text-7xl font-light tracking-tighter text-transparent bg-clip-text bg-gradient-to-br from-[#233554]/40 to-[#1e293b] select-none group-hover:scale-110 transition-transform duration-500">
+                <span className="font-serif text-5xl sm:text-6xl lg:text-7xl font-light tracking-tighter text-transparent bg-clip-text bg-gradient-to-br from-[#233554]/40 to-[#1e293b] select-none group-hover:scale-110 transition-transform duration-500">
                   02
                 </span>
               </div>
@@ -1033,7 +1168,7 @@ export default function App() {
             {/* Card 03 */}
             <div
               ref={(el) => (unforgettableCardsRef.current[2] = el)}
-              className="bg-white rounded-3xl p-8 sm:p-10 shadow-[0_4px_24px_rgba(0,0,0,0.03)] hover:shadow-2xl transition-all duration-500 flex flex-col justify-between min-h-[300px] relative overflow-hidden group border border-gray-100"
+              className="bg-white rounded-3xl p-6 sm:p-8 lg:p-10 shadow-[0_4px_24px_rgba(0,0,0,0.03)] hover:shadow-2xl transition-all duration-500 flex flex-col justify-between min-h-[220px] sm:min-h-[280px] lg:min-h-[300px] relative overflow-hidden group border border-gray-100"
             >
               <div>
                 <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#141414]">
@@ -1043,9 +1178,9 @@ export default function App() {
                   From the first consultation to the final dawn farewell, our directorship accompanies you with calm poise.
                 </p>
               </div>
-              <div className="flex justify-between items-end mt-10">
+              <div className="flex justify-between items-end mt-8 sm:mt-10">
                 <span className="text-xs uppercase tracking-widest text-[#8C7A6B] font-medium">Orchestration</span>
-                <span className="font-serif text-6xl sm:text-7xl font-light tracking-tighter text-transparent bg-clip-text bg-gradient-to-br from-[#233554]/40 to-[#1e293b] select-none group-hover:scale-110 transition-transform duration-500">
+                <span className="font-serif text-5xl sm:text-6xl lg:text-7xl font-light tracking-tighter text-transparent bg-clip-text bg-gradient-to-br from-[#233554]/40 to-[#1e293b] select-none group-hover:scale-110 transition-transform duration-500">
                   03
                 </span>
               </div>
@@ -1056,9 +1191,9 @@ export default function App() {
       </section>
 
       {/* ================= SECTION 6: TESTIMONIALS / PATRONS EXPERIENCE ================= */}
-      <section id="testimonials" ref={testimonialsSectionRef} className="w-full px-6 sm:px-12 py-20 sm:py-28 bg-[#FAF7F2]">
+      <section id="testimonials" ref={testimonialsSectionRef} className="w-full px-5 sm:px-10 lg:px-12 py-16 sm:py-24 lg:py-28 bg-[#FAF7F2]">
         <div className="max-w-6xl mx-auto">
-          <div className="testimonials-header text-center mb-14 sm:mb-18">
+          <div className="testimonials-header text-center mb-10 sm:mb-16">
             <span className="text-xs uppercase tracking-[0.28em] text-[#8C7A6B] font-semibold">
               Love Stories
             </span>
@@ -1071,9 +1206,11 @@ export default function App() {
           <div className="testimonials-body relative flex items-center justify-center gap-4 sm:gap-6 overflow-hidden py-4">
 
             {/* Left Preview Card */}
-            <div
+            <button
+              type="button"
               onClick={prevTestimonial}
-              className="hidden md:flex flex-col justify-end w-48 lg:w-56 h-72 rounded-3xl p-5 text-white shadow-lg cursor-pointer opacity-85 hover:opacity-100 transition-all flex-shrink-0 transform hover:-translate-x-1.5 border border-white/15 relative overflow-hidden group"
+              aria-label={`View testimonial from ${prevT.names}`}
+              className="hidden lg:flex flex-col justify-end w-48 xl:w-56 h-72 rounded-3xl p-5 text-white shadow-lg cursor-pointer opacity-85 hover:opacity-100 transition-all flex-shrink-0 transform hover:-translate-x-1.5 border border-white/15 relative overflow-hidden group text-left"
             >
               {/* Full box image */}
               <img
@@ -1091,22 +1228,24 @@ export default function App() {
                 <p className="text-sm font-semibold tracking-wide leading-tight drop-shadow-md">{prevT.names}</p>
                 <p className="text-xs text-gray-300 capitalize mt-0.5 drop-shadow-sm">{prevT.location}</p>
               </div>
-            </div>
+            </button>
 
-            {/* Active Center Card with GSAP Animated Transition */}
+            {/* Active Center Card with GSAP Animated Transition & Mobile Swipe */}
             <div
               ref={testimonialCardRef}
-              className="bg-white rounded-3xl p-6 sm:p-10 shadow-[0_10px_35px_rgba(0,0,0,0.06)] flex flex-col sm:flex-row gap-6 sm:gap-10 items-center w-full max-w-2xl transition-all duration-300 border border-gray-100 will-change-transform"
+              onTouchStart={handleTestimonialTouchStart}
+              onTouchEnd={handleTestimonialTouchEnd}
+              className="bg-white rounded-3xl p-5 sm:p-8 lg:p-10 shadow-[0_10px_35px_rgba(0,0,0,0.06)] flex flex-col sm:flex-row gap-6 sm:gap-8 lg:gap-10 items-center w-full max-w-2xl transition-all duration-300 border border-gray-100 will-change-transform"
             >
               {/* Client Photo */}
-              <div className="w-full sm:w-56 h-64 sm:h-72 rounded-2xl overflow-hidden flex-shrink-0 bg-stone-100 shadow-md relative group">
+              <div className="w-full aspect-[4/3] sm:aspect-auto sm:w-48 md:w-56 sm:h-72 rounded-2xl overflow-hidden flex-shrink-0 bg-stone-100 shadow-md relative group">
                 <img
                   src={currentT.image}
                   alt={currentT.names}
                   loading="lazy"
                   width="800"
                   height="1067"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  className="w-full h-full object-cover object-top sm:object-center group-hover:scale-105 transition-transform duration-700"
                 />
               </div>
 
@@ -1115,9 +1254,9 @@ export default function App() {
                 {/* Double Quote Icon & Rating Stars */}
                 <div className="flex items-center justify-between mb-4">
                   <div className="text-[#1A2849]">
-                    <Quote size={36} className="fill-[#1A2849]" />
+                    <Quote size={32} className="fill-[#1A2849] sm:w-9 sm:h-9" />
                   </div>
-                  <div className="flex gap-1 text-[#C5A880]">
+                  <div className="flex gap-1 text-[#C5A880]" aria-label="5 out of 5 stars">
                     {[...Array(5)].map((_, i) => (
                       <Star key={i} size={14} className="fill-[#C5A880]" />
                     ))}
@@ -1125,12 +1264,12 @@ export default function App() {
                 </div>
 
                 {/* Quote Text */}
-                <p className="font-serif text-lg sm:text-xl font-medium text-[#141414] leading-relaxed">
+                <p className="font-serif text-base sm:text-xl font-medium text-[#141414] leading-relaxed">
                   "{currentT.quote}"
                 </p>
 
                 {/* Author */}
-                <div className="mt-6 pt-4 border-t border-gray-100">
+                <div className="mt-5 sm:mt-6 pt-4 border-t border-gray-100">
                   <p className="text-sm font-bold text-gray-900 tracking-wide">
                     — {currentT.names}
                   </p>
@@ -1142,9 +1281,11 @@ export default function App() {
             </div>
 
             {/* Right Preview Card */}
-            <div
+            <button
+              type="button"
               onClick={nextTestimonial}
-              className="hidden md:flex flex-col justify-end w-48 lg:w-56 h-72 rounded-3xl p-5 text-white shadow-lg cursor-pointer opacity-85 hover:opacity-100 transition-all flex-shrink-0 transform hover:translate-x-1.5 border border-white/15 relative overflow-hidden group"
+              aria-label={`View testimonial from ${nextT.names}`}
+              className="hidden lg:flex flex-col justify-end w-48 xl:w-56 h-72 rounded-3xl p-5 text-white shadow-lg cursor-pointer opacity-85 hover:opacity-100 transition-all flex-shrink-0 transform hover:translate-x-1.5 border border-white/15 relative overflow-hidden group text-left"
             >
               {/* Full box image */}
               <img
@@ -1162,36 +1303,44 @@ export default function App() {
                 <p className="text-sm font-semibold tracking-wide leading-tight drop-shadow-md">{nextT.names}</p>
                 <p className="text-xs text-gray-300 capitalize mt-0.5 drop-shadow-sm">{nextT.location}</p>
               </div>
-            </div>
+            </button>
 
           </div>
 
           {/* Carousel Pagination Controls */}
-          <div className="flex items-center justify-center gap-3 mt-10">
+          <div className="flex items-center justify-center gap-3 mt-8 sm:mt-10">
             <button
+              type="button"
               onClick={prevTestimonial}
-              className="w-10 h-10 rounded-full border border-gray-400 bg-transparent flex items-center justify-center text-gray-700 hover:border-black hover:text-black transition-all cursor-pointer shadow-xs active:scale-95"
+              className="w-11 h-11 rounded-full border border-gray-400 bg-transparent flex items-center justify-center text-gray-700 hover:border-black hover:text-black transition-all cursor-pointer shadow-sm active:scale-95"
               aria-label="Previous testimonial"
             >
               <ChevronLeft size={18} />
             </button>
 
-            {/* Dots */}
-            <div className="flex items-center gap-2 px-3">
+            {/* Dots wrapped in comfortable 44px touch targets */}
+            <div className="flex items-center gap-1 px-2">
               {testimonials.map((_, idx) => (
                 <button
+                  type="button"
                   key={idx}
                   onClick={() => handleTestimonialChange(idx)}
-                  className={`h-2 rounded-full transition-all cursor-pointer ${activeTestimonial === idx ? 'w-8 bg-[#0C1222]' : 'w-2 bg-gray-300 hover:bg-gray-400'
-                    }`}
+                  className="min-h-[44px] min-w-[36px] flex items-center justify-center cursor-pointer"
                   aria-label={`Go to slide ${idx + 1}`}
-                />
+                  aria-current={activeTestimonial === idx ? 'true' : 'false'}
+                >
+                  <span
+                    className={`block h-2 rounded-full transition-all ${activeTestimonial === idx ? 'w-8 bg-[#0C1222]' : 'w-2 bg-gray-300 hover:bg-gray-400'
+                      }`}
+                  />
+                </button>
               ))}
             </div>
 
             <button
+              type="button"
               onClick={nextTestimonial}
-              className="w-10 h-10 rounded-full bg-[#0A1020] flex items-center justify-center text-white hover:bg-black transition-all cursor-pointer shadow-md active:scale-95"
+              className="w-11 h-11 rounded-full bg-[#0A1020] flex items-center justify-center text-white hover:bg-black transition-all cursor-pointer shadow-md active:scale-95"
               aria-label="Next testimonial"
             >
               <ChevronRight size={18} />
@@ -1201,14 +1350,14 @@ export default function App() {
       </section>
 
       {/* ================= SECTION 7: LARGE BRAND WORDMARK WITH SCROLL SCRUB ================= */}
-      <section ref={brandSectionRef} className="w-full bg-white px-6 sm:px-12 pt-20 sm:pt-28 pb-14 sm:pb-20 border-t border-gray-100 overflow-hidden">
+      <section ref={brandSectionRef} className="w-full bg-white px-4 sm:px-10 lg:px-12 pt-14 sm:pt-24 pb-12 sm:pb-20 border-t border-gray-100 overflow-hidden">
         <div className="max-w-7xl mx-auto text-center">
-          <span className="text-xs uppercase tracking-[0.35em] text-[#8C7A6B] font-semibold block mb-4">
+          <span className="text-[10px] sm:text-xs uppercase tracking-[0.22em] sm:tracking-[0.35em] text-[#8C7A6B] font-semibold block mb-3 sm:mb-4">
             Bespoke Weddings & Cinematography
           </span>
           <h2
             ref={brandWordmarkRef}
-            className="font-serif text-6xl sm:text-9xl md:text-[150px] lg:text-[200px] leading-none tracking-[0.16em] sm:tracking-[0.22em] text-[#0C1222] font-normal uppercase select-none will-change-transform"
+            className="font-serif text-[clamp(2.4rem,10.5vw,5.5rem)] md:text-[clamp(5.5rem,11.5vw,10rem)] lg:text-[clamp(8rem,12.5vw,12.5rem)] leading-none tracking-[0.12em] sm:tracking-[0.18em] lg:tracking-[0.22em] text-[#0C1222] font-normal uppercase select-none will-change-transform"
           >
             ETERNIA
           </h2>
@@ -1216,9 +1365,9 @@ export default function App() {
       </section>
 
       {/* ================= SECTION 8: FULL-WIDTH LUXURY FOOTER ================= */}
-      <footer id="footer" ref={footerRef} className="w-full bg-[#FAF7F2] px-6 sm:px-12 pt-16 pb-12 border-t border-gray-200 text-[#1C1C1C]">
+      <footer id="footer" ref={footerRef} className="w-full bg-[#FAF7F2] px-5 sm:px-10 lg:px-12 pt-14 sm:pt-16 pb-[max(2.5rem,env(safe-area-inset-bottom,0px))] sm:pb-[max(3rem,env(safe-area-inset-bottom,0px))] border-t border-gray-200 text-[#1C1C1C]">
         <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-12 pb-16">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-10 sm:gap-12 pb-12 sm:pb-16">
 
             {/* Left Column: Newsletter & Concierge Contact */}
             <div className="footer-col md:col-span-6 flex flex-col justify-between pr-0 md:pr-12">
@@ -1226,44 +1375,45 @@ export default function App() {
                 <span className="text-[10px] uppercase tracking-[0.28em] text-[#8C7A6B] font-semibold">
                   Private Correspondence
                 </span>
-                <p className="font-serif text-2xl text-gray-900 mt-2 mb-4 font-normal">
+                <p className="font-serif text-2xl text-gray-900 mt-2 mb-3 sm:mb-4 font-normal">
                   Subscribe to the Eternia Journal
                 </p>
-                <p className="text-xs text-gray-600 mb-5 max-w-sm">
+                <p className="text-xs sm:text-sm text-gray-600 mb-5 max-w-sm">
                   Receive private invitations, seasonal scenography retrospectives, and wedding cinematography dispatches.
                 </p>
 
                 <form onSubmit={handleSubscribe} className="relative max-w-sm">
-                  <div className="flex items-center border border-gray-300 rounded-full bg-white overflow-hidden px-4 py-2.5 focus-within:border-black focus-within:ring-1 focus-within:ring-black shadow-xs transition-all">
+                  <div className="flex items-center border border-gray-300 rounded-full bg-white overflow-hidden pl-4 pr-1.5 py-1.5 focus-within:border-black focus-within:ring-1 focus-within:ring-black shadow-sm transition-all">
                     <input
                       type="email"
                       placeholder="Enter your email address"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
-                      className="w-full text-xs sm:text-sm text-gray-800 placeholder-gray-400 bg-transparent outline-none pr-2"
+                      aria-label="Email address"
+                      className="w-full text-base sm:text-sm text-gray-800 placeholder-gray-400 bg-transparent outline-none pr-2 min-w-0"
                     />
                     <button
                       type="submit"
-                      className="bg-[#0C1222] text-white p-2 rounded-full hover:bg-black transition-colors flex-shrink-0 cursor-pointer shadow-sm"
+                      className="bg-[#0C1222] text-white w-11 h-11 sm:w-9 sm:h-9 rounded-full hover:bg-black transition-colors flex-shrink-0 cursor-pointer shadow-sm flex items-center justify-center"
                       aria-label="Submit newsletter subscription"
                     >
                       {subscribed ? <Check size={16} className="text-green-400" /> : <ArrowUpRight size={16} />}
                     </button>
                   </div>
                   {subscribed && (
-                    <p className="text-xs text-emerald-600 mt-2 font-medium flex items-center gap-1.5 animate-in fade-in">
+                    <p className="text-xs text-emerald-600 mt-2 font-medium flex items-center gap-1.5">
                       <Check size={14} /> Thank you for subscribing to Eternia Privé.
                     </p>
                   )}
                 </form>
               </div>
 
-              <div className="mt-12 pt-8 border-t border-gray-200/80">
+              <div className="mt-10 sm:mt-12 pt-8 border-t border-gray-200/80">
                 <p className="text-xs uppercase tracking-widest text-[#8C7A6B] font-semibold">Atelier Inquiries</p>
                 <a
                   href="mailto:concierge@eternia-weddings.com"
-                  className="font-serif text-lg sm:text-xl font-medium text-gray-900 hover:text-black hover:underline mt-1 inline-block"
+                  className="font-serif text-base sm:text-xl font-medium text-gray-900 hover:text-black hover:underline mt-1 inline-block break-all"
                 >
                   concierge@eternia-weddings.com
                 </a>
@@ -1272,28 +1422,28 @@ export default function App() {
             </div>
 
             {/* Right Columns: Explore & Atelier Locations */}
-            <div className="footer-col md:col-span-6 grid grid-cols-2 gap-8 pl-0 md:pl-12">
+            <div className="footer-col md:col-span-6 grid grid-cols-2 gap-6 sm:gap-8 pl-0 md:pl-12">
 
               {/* Explore Links */}
               <div>
-                <h4 className="text-xs uppercase tracking-[0.22em] font-semibold text-gray-900 mb-5">
+                <h4 className="text-xs uppercase tracking-[0.22em] font-semibold text-gray-900 mb-4 sm:mb-5">
                   Explore
                 </h4>
-                <ul className="flex flex-col gap-3 text-xs sm:text-sm text-gray-600">
-                  <li><a href="#" className="hover:text-black hover:translate-x-1 transition-all inline-block">Atelier Home</a></li>
-                  <li><a href="#about" className="hover:text-black hover:translate-x-1 transition-all inline-block">Our Philosophy</a></li>
-                  <li><a href="#services" className="hover:text-black hover:translate-x-1 transition-all inline-block">Gala Experiences</a></li>
-                  <li><a href="#testimonials" className="hover:text-black hover:translate-x-1 transition-all inline-block">Patron Chronicles</a></li>
-                  <li><a href="#footer" className="hover:text-black hover:translate-x-1 transition-all inline-block">Private Concierge</a></li>
+                <ul className="flex flex-col gap-1 sm:gap-2.5 text-sm text-gray-600">
+                  <li><a href="#" className="hover:text-black hover:translate-x-1 transition-all inline-flex items-center min-h-[40px] sm:min-h-0">Atelier Home</a></li>
+                  <li><a href="#about" className="hover:text-black hover:translate-x-1 transition-all inline-flex items-center min-h-[40px] sm:min-h-0">Our Philosophy</a></li>
+                  <li><a href="#services" className="hover:text-black hover:translate-x-1 transition-all inline-flex items-center min-h-[40px] sm:min-h-0">Gala Experiences</a></li>
+                  <li><a href="#testimonials" className="hover:text-black hover:translate-x-1 transition-all inline-flex items-center min-h-[40px] sm:min-h-0">Patron Chronicles</a></li>
+                  <li><a href="#footer" className="hover:text-black hover:translate-x-1 transition-all inline-flex items-center min-h-[40px] sm:min-h-0">Private Concierge</a></li>
                 </ul>
               </div>
 
               {/* Atelier Studios */}
               <div>
-                <h4 className="text-xs uppercase tracking-[0.22em] font-semibold text-gray-900 mb-5">
+                <h4 className="text-xs uppercase tracking-[0.22em] font-semibold text-gray-900 mb-4 sm:mb-5">
                   Ateliers
                 </h4>
-                <ul className="flex flex-col gap-3 text-xs sm:text-sm text-gray-600">
+                <ul className="flex flex-col gap-3 text-sm text-gray-600">
                   <li>
                     <span className="font-semibold text-gray-800 block">Paris</span>
                     <span className="text-[11px] text-gray-500">Place Vendôme</span>
@@ -1322,8 +1472,9 @@ export default function App() {
             <span>© 2026 Eternia : All rights reserved.</span>
 
             <button
+              type="button"
               onClick={scrollToTop}
-              className="text-gray-700 hover:text-black font-medium hover:underline transition-all flex items-center gap-2 cursor-pointer py-1 px-3 rounded-full hover:bg-stone-200/50"
+              className="text-gray-700 hover:text-black font-medium hover:underline transition-all flex items-center justify-center gap-2 cursor-pointer min-h-[44px] px-4 rounded-full hover:bg-stone-200/50"
             >
               <span>Return to Top</span>
               <ArrowUp size={14} />
